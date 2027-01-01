@@ -1,0 +1,12 @@
+[Unit]
+Description=Tells the Keyboard Remapper Which Window Is Active
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/var/lib/tokmod/xremap --no-window-logging --allow-launch=false --bridge
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

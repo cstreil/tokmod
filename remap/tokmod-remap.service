@@ -1,0 +1,24 @@
+[Unit]
+Description=Keyboard Remapper of tokmod
+
+[Service]
+ExecStartPre=/usr/bin/install -d -m 2770 -g tokmod-@UID@ /run/xremap/@UID@
+ExecStart=/var/lib/tokmod/xremap --desktop=socket --watch=device --allow-launch=false /etc/tokmod/xremap.yml
+# Not "always": the emergency stop has to last.
+Restart=on-failure
+RestartSec=2
+User=tokmod-remap
+Group=tokmod-remap
+SupplementaryGroups=input tokmod-@UID@
+RuntimeDirectory=xremap
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+Environment=RUST_LOG=warn
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

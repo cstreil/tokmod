@@ -1,0 +1,131 @@
+description = "Keys of Omarchy Linux, without its tiling"
+remap = "../remap/omarchy.yml"
+notes = """
+Meta+1 to Meta+0 only reach desktops that exist: add them in System Settings > Virtual Desktops.
+"""
+
+# Ids: "tokmod keys actions". A key used here is taken from every other action. [] leaves an action without keys.
+
+[shortcuts.kwin]
+"Window Close" = ["Meta+W", "Meta+Q", "Alt+F4"]
+"Window Fullscreen" = ["Meta+F"]
+"Window Maximize" = ["Meta+Alt+F"]
+"Window Minimize" = ["Meta+M"]
+"Window Above Other Windows" = ["Meta+O"]
+"Switch Window Left" = ["Meta+Left"]
+"Switch Window Right" = ["Meta+Right"]
+"Switch Window Up" = ["Meta+Up"]
+"Switch Window Down" = ["Meta+Down"]
+"Walk Through Windows" = ["Alt+Tab"]
+"Walk Through Windows (Reverse)" = ["Alt+Shift+Tab"]
+"Switch to Next Desktop" = ["Meta+Tab"]
+"Switch to Previous Desktop" = ["Meta+Shift+Tab"]
+"Switch to Next Screen" = ["Ctrl+Alt+Tab"]
+"Switch to Previous Screen" = ["Ctrl+Alt+Shift+Tab"]
+"Window One Screen to the Left" = ["Meta+Ctrl+Shift+Left"]
+"Window One Screen to the Right" = ["Meta+Ctrl+Shift+Right"]
+"Window One Screen Up" = ["Meta+Ctrl+Shift+Up"]
+"Window One Screen Down" = ["Meta+Ctrl+Shift+Down"]
+# Omarchy swaps tiled windows with these. Here they snap to an edge, as Plasma's Meta+arrows did.
+"Window Quick Tile Left" = ["Meta+Shift+Left"]
+"Window Quick Tile Right" = ["Meta+Shift+Right"]
+"Window Quick Tile Top" = ["Meta+Shift+Up"]
+"Window Quick Tile Bottom" = ["Meta+Shift+Down"]
+"Switch to Desktop 1" = ["Meta+1"]
+"Switch to Desktop 2" = ["Meta+2"]
+"Switch to Desktop 3" = ["Meta+3"]
+"Switch to Desktop 4" = ["Meta+4"]
+"Switch to Desktop 5" = ["Meta+5"]
+"Switch to Desktop 6" = ["Meta+6"]
+"Switch to Desktop 7" = ["Meta+7"]
+"Switch to Desktop 8" = ["Meta+8"]
+"Switch to Desktop 9" = ["Meta+9"]
+"Switch to Desktop 10" = ["Meta+0"]
+"Window to Desktop 1" = ["Meta+Shift+1"]
+"Window to Desktop 2" = ["Meta+Shift+2"]
+"Window to Desktop 3" = ["Meta+Shift+3"]
+"Window to Desktop 4" = ["Meta+Shift+4"]
+"Window to Desktop 5" = ["Meta+Shift+5"]
+"Window to Desktop 6" = ["Meta+Shift+6"]
+"Window to Desktop 7" = ["Meta+Shift+7"]
+"Window to Desktop 8" = ["Meta+Shift+8"]
+"Window to Desktop 9" = ["Meta+Shift+9"]
+"Window to Desktop 10" = ["Meta+Shift+0"]
+
+[shortcuts.plasmashell]
+# Not Meta alone: after Meta+C the remapper presses Meta again, and letting go of it would open the launcher.
+"activate application launcher" = ["Meta+Alt+Space", "Alt+F1"]
+"focus latest notification" = ["Meta+,"]
+"hide popups" = ["Meta+Shift+,"]
+"toggle do not disturb" = ["Meta+Ctrl+Alt+,"]
+
+[shortcuts."org.kde.krunner.desktop"]
+_launch = ["Meta+Space", "Alt+Space", "Search"]
+
+[shortcuts."org.kde.klipper"]
+show-on-mouse-pos = ["Meta+Ctrl+V"]
+
+[shortcuts.ksmserver]
+"Lock Session" = ["Meta+Ctrl+L", "ScreenSaver"]
+"Log Out" = ["Meta+Escape", "Ctrl+Alt+Delete"]
+
+[shortcuts."org.kde.plasma.emojier.desktop"]
+_launch = ["Meta+Ctrl+E"]
+
+[shortcuts."org.kde.plasma.shortcuts.desktop"]
+_launch = ["Meta+K"]
+
+[shortcuts."org.kde.spectacle.desktop"]
+RectangularRegionScreenShot = ["Print"]
+RecordScreen = ["Alt+Print"]
+_launch = ["Meta+Ctrl+C"]
+
+[launchers.terminal]
+name = "Terminal"
+command = ["konsole"]
+keys = ["Meta+Return"]
+
+[launchers.browser]
+name = "Browser"
+command = ["@browser"]
+keys = ["Meta+Shift+B", "Meta+Shift+Return"]
+
+[launchers.files]
+name = "File Manager"
+command = ["dolphin"]
+keys = ["Meta+Shift+F"]
+
+[launchers.editor]
+name = "Editor"
+command = ["kate"]
+keys = ["Meta+Shift+N"]
+
+[launchers.activity]
+name = "Activity"
+command = ["plasma-systemmonitor"]
+keys = ["Meta+Shift+T"]
+
+[launchers.audio]
+name = "Audio"
+command = ["systemsettings", "kcm_pulseaudio"]
+keys = ["Meta+Ctrl+A"]
+
+[launchers.bluetooth]
+name = "Bluetooth"
+command = ["systemsettings", "kcm_bluetooth"]
+keys = ["Meta+Ctrl+B"]
+
+[launchers.display]
+name = "Display"
+command = ["systemsettings", "kcm_kscreen"]
+keys = ["Meta+Ctrl+D"]
+
+[launchers.network]
+name = "Network"
+command = ["systemsettings", "kcm_networkmanagement"]
+keys = ["Meta+Ctrl+N"]
+
+[launchers.agent]
+name = "Agent"
+command = ["konsole", "-e", "@tokmod", "agent"]
+keys = ["Meta+Ctrl+Shift+A"]

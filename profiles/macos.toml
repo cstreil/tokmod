@@ -1,0 +1,54 @@
+description = "Keys of macOS, with Command on the key next to the space bar"
+remap = "../remap/macos.yml"
+needs_remap = true
+
+# The remapper turns the keys before Plasma sees them. Written here is what Plasma sees:
+#   Command (key left of the space bar) = Ctrl    Option (Windows key) = Alt    Control (Ctrl key) = Meta
+
+[shortcuts.kwin]
+"Walk Through Windows" = ["Ctrl+Tab"]
+"Walk Through Windows (Reverse)" = ["Ctrl+Shift+Tab"]
+# Command and the key left of 1, or on German keyboards the one left of Y.
+"Walk Through Windows of Current Application" = ["Ctrl+`", "Ctrl+<"]
+"Walk Through Windows of Current Application (Reverse)" = ["Ctrl+~", "Ctrl+>"]
+"Window Minimize" = ["Ctrl+M"]
+"Window Fullscreen" = ["Meta+Ctrl+F"]
+"Kill Window" = ["Ctrl+Alt+Escape"]
+"Overview" = ["Meta+Up"]
+"ExposeClass" = ["Meta+Down"]
+"Switch One Desktop to the Left" = ["Meta+Left"]
+"Switch One Desktop to the Right" = ["Meta+Right"]
+"Switch to Desktop 1" = ["Meta+1"]
+"Switch to Desktop 2" = ["Meta+2"]
+"Switch to Desktop 3" = ["Meta+3"]
+"Switch to Desktop 4" = ["Meta+4"]
+"Show Desktop" = ["F11"]
+
+[shortcuts.plasmashell]
+# Not Meta alone: see omarchy.toml.
+"activate application launcher" = ["Alt+F1"]
+
+[shortcuts."org.kde.krunner.desktop"]
+_launch = ["Ctrl+Space", "Search"]
+
+[shortcuts.ksmserver]
+"Lock Session" = ["Meta+Ctrl+Q", "ScreenSaver"]
+"Log Out" = ["Ctrl+Shift+Q"]
+
+[shortcuts."org.kde.plasma.emojier.desktop"]
+_launch = ["Meta+Ctrl+Space"]
+
+[shortcuts."org.kde.spectacle.desktop"]
+FullScreenScreenShot = ["Ctrl+Shift+3"]
+RectangularRegionScreenShot = ["Ctrl+Shift+4"]
+_launch = ["Ctrl+Shift+5"]
+
+[launchers.settings]
+name = "System Settings"
+command = ["systemsettings"]
+keys = ["Meta+,"]
+
+[launchers.agent]
+name = "Agent"
+command = ["konsole", "-e", "@tokmod", "agent"]
+keys = ["Meta+Ctrl+Shift+A"]

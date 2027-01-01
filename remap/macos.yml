@@ -1,0 +1,74 @@
+# xremap: Command, Option and Control where they are on a Mac keyboard.
+# Key names are positions on a US keyboard. Right Alt stays AltGr.
+modmap:
+  - name: Ctrl key = Control (Meta), Windows key = Option (Alt), Alt key = Command (Ctrl)
+    remap:
+      Ctrl_L: Super_L
+      Super_L: Alt_L
+      Alt_L: Ctrl_L
+
+# From here on: C is Command, Super is Control, M is Option.
+keymap:
+  - name: Emergency stop, until the next restart or "systemctl start tokmod-remap"
+    exact_match: true
+    remap:
+      # The Ctrl, Alt and Shift keys, as the modmap above has turned them
+      Super-C-Shift-Esc: { action: exit }
+
+  - name: Terminals, where Control stays Control
+    exact_match: true
+    application:
+      only: [/konsole/, /yakuake/, /(?i)alacritty/, /kitty/, /ghostty/, /wezterm/, /foot/, /(?i)ptyxis/]
+    remap:
+      C-c: C-Shift-c
+      C-v: C-Shift-v
+      C-t: C-Shift-t
+      C-w: C-Shift-w
+      C-f: C-Shift-f
+      Super-a: C-a
+      Super-b: C-b
+      Super-c: C-c
+      Super-d: C-d
+      Super-e: C-e
+      Super-f: C-f
+      Super-g: C-g
+      Super-h: C-h
+      Super-i: C-i
+      Super-j: C-j
+      Super-k: C-k
+      Super-l: C-l
+      Super-n: C-n
+      Super-o: C-o
+      Super-p: C-p
+      Super-q: C-q
+      Super-r: C-r
+      Super-s: C-s
+      Super-t: C-t
+      Super-u: C-u
+      Super-v: C-v
+      Super-w: C-w
+      Super-x: C-x
+      Super-y: C-y
+      Super-z: C-z
+
+  - name: Everywhere
+    exact_match: true
+    remap:
+      # Command and arrows: start and end of the line and the document
+      C-Left: Home
+      C-Right: End
+      C-Up: C-Home
+      C-Down: C-End
+      C-Shift-Left: Shift-Home
+      C-Shift-Right: Shift-End
+      C-Shift-Up: C-Shift-Home
+      C-Shift-Down: C-Shift-End
+      # Option and arrows: by word
+      M-Left: C-Left
+      M-Right: C-Right
+      M-Shift-Left: C-Shift-Left
+      M-Shift-Right: C-Shift-Right
+      M-Backspace: C-Backspace
+      # Control+Tab switches tabs; Ctrl+Tab is Command+Tab here and switches windows
+      Super-Tab: C-PageDown
+      Super-Shift-Tab: C-PageUp

@@ -1,0 +1,124 @@
+import argparse
+import sys
+
+from . import ROOT, Error, accel, agent, profiles, remap, shortcuts
+from .keys import show
+
+
+def main() -> int:
+    argv = sys.argv[1:]
+    try:
+        if argv[:1] == ["agent"]:  # its options are the agent's, argparse would claim them
+            agent.run(argv[1:])
+        args = _parser().parse_args(argv)
+        args.run(args)
+    except Error as error:
+        print(f"tokmod: {error}", file=sys.stderr)
+        return 1
+    except BrokenPipeError:
+        return 1
+    return 0
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="tokmod", description="Keyboard profiles and an AI agent for Tokamak")
+    top = parser.add_subparsers(required=True, metavar="COMMAND")
+
+    def add(group, name, run, text):
+        command = group.add_parser(name, help=text, description=text)
+        command.set_defaults(run=run)
+        return command
+
+    keys = top.add_parser("keys", help="Shortcut profiles").add_subparsers(required=True, metavar="COMMAND")
+    add(keys, "list", _list, "List the profiles")
+    command = add(keys, "apply", _apply, "Switch to a profile")
+    command.add_argument("profile")
+    command.add_argument("-n", "--dry-run", action="store_true", help="only show what would change")
+    command.add_argument("--force", action="store_true", help="also without the remapper that the profile needs")
+    add(keys, "restore", _restore, "Give every action the keys it had before the first profile")
+    command = add(keys, "actions", _actions, "List the actions of Plasma with their ids and keys")
+    command.add_argument("filter", nargs="?", default="")
+    add(keys, "check", _check, "Check all profiles without changing anything")
+
+    group = top.add_parser("remap", help="Keys inside applications").add_subparsers(required=True, metavar="COMMAND")
+    add(group, "install", _remap_install, "Install the remapper with the config of a profile").add_argument("profile")
+    add(group, "uninstall", lambda _: remap.uninstall(), "Remove the remapper")
+
+    top.add_parser("agent", help="Start the agent; everything behind it is passed on")
+    command = add(top, "backup", lambda args: print(agent.backup(args.files)), "Copy files away before changing them")
+    command.add_argument("files", nargs="+")
+    add(top, "setup", _setup, "Link tokmod and the agent skills into the home folder")
+    add(top, "unsetup", _unsetup, "Remove these links")
+    add(top, "path", lambda _: print(ROOT), "Print where this repository is")
+    command = add(top, "launch", lambda args: shortcuts.launch(args.launcher), "Run a launcher of the active profile")
+    command.add_argument("launcher")
+    return parser
+
+
+def _list(_) -> None:
+    active = shortcuts.State.load().profile
+    for name in profiles.names():
+        print(f"{'*' if name == active else ' '} {name:12} {profiles.load(name).description}")
+
+
+def _print(result: shortcuts.Result) -> None:
+    for action, keys in sorted(result.changes.items()):
+        print(f"  {result.labels[action]}: {show(result.before[action])} -> {show(keys)}")
+    for action in result.missing:
+        print(f"  not on this system, skipped: {' / '.join(action)}")
+
+
+def _apply(args) -> None:
+    profile = profiles.load(args.profile)
+    ready = remap.active(profile)
+    if profile.needs_remap and not ready and not (args.force or args.dry_run):
+        raise Error(f"'{profile.name}' needs the remapper: first run 'tokmod remap install {profile.name}'")
+    result = shortcuts.apply(args.profile, args.dry_run)
+    _print(result)
+    print(f"{len(result.changes)} actions {'would change' if args.dry_run else 'changed'}.")
+    if profile.remap and not ready:
+        print(f"Keys inside applications need the remapper: tokmod remap install {profile.name}")
+    if profile.notes:
+        print(profile.notes)
+
+
+def _restore(_) -> None:
+    result = shortcuts.apply(None)
+    _print(result)
+    print(f"{len(result.changes)} actions changed.")
+    if left := shortcuts.State.load().original:
+        print(f"{len(left)} actions are not available at the moment. Run this again when they are.")
+    if remap.INSTALLED.exists():
+        print("The remapper is still installed: tokmod remap uninstall")
+
+
+def _actions(args) -> None:
+    for (component, name), (label, keys) in sorted(accel.actions().items()):
+        line = f"{component} / {name} ({label}): {show(keys)}"
+        if args.filter.lower() in line.lower():
+            print(line)
+
+
+def _check(_) -> None:
+    for name in profiles.names():
+        profile = profiles.load(name)
+        count = len(profile.wanted())
+        if profile.remap:
+            remap.validate(profile.remap)
+        print(f"{name}: {count} actions, ok")
+
+
+def _remap_install(args) -> None:
+    remap.install(profiles.load(args.profile))
+    print("Installed. Restart the computer once, then the terminal exceptions work too.")
+    print("Emergency stop until the next restart: Ctrl+Alt+Shift+Esc")
+
+
+def _setup(_) -> None:
+    for link in agent.setup():
+        print(link)
+
+
+def _unsetup(_) -> None:
+    for link in agent.unsetup():
+        print(f"removed {link}")
