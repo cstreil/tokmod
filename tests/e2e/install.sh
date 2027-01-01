@@ -20,7 +20,13 @@ podman run --rm --user u -v "$here/../..:/repo:ro" tokmod-plasma dbus-run-sessio
   ~/.local/share/tokmod/uninstall.sh >/dev/null
   [ -z "$(find ~/.local/bin ~/.agents ~/.config/systemd ~/.local/share/kwin ~/.local/share/kglobalaccel -name "*tokmod*" -o -name "foot*" -o -name "tokamak*")" ] || { echo "FAIL: left behind"; exit 1; }
   echo "install PASS"'
+# tokmod runs as a normal user: what only root can read has to work too. Instead of run0, a loop of root runs the commands.
 podman run --rm -v "$here/../..:/repo:ro" tokmod-plasma bash -euc '
-  printf "#!/bin/sh\nexec \"\$@\"\n" > /usr/bin/run0; chmod +x /usr/bin/run0; echo "# skel" > /etc/skel/.zshrc; rm -f ~/.zshrc
-  /repo/bin/tokmod zsh; getent passwd root | grep -q ":/usr/bin/zsh$"; useradd new; getent passwd new | grep -q ":/usr/bin/zsh$"; [ -s ~/.zshrc ]
-  /repo/bin/tokmod zsh | grep -q already; echo "zsh PASS"'
+  mkfifo -m 666 /tmp/command /tmp/result
+  while read -r line < /tmp/command; do code=0; $line || code=$?; echo $code > /tmp/result; done &
+  printf "#!/bin/sh\necho \"\$*\" > /tmp/command\nexit \$(cat /tmp/result)\n" > /usr/bin/run0; chmod +x /usr/bin/run0
+  echo "# skel" > /etc/skel/.zshrc; rm -f /home/u/.zshrc
+  if runuser -u u -- test -r /etc/default/useradd; then echo "FAIL: readable, so this tests nothing"; exit 1; fi
+  runuser -l u -c "/repo/bin/tokmod zsh"
+  getent passwd u | grep -q ":/usr/bin/zsh$"; useradd new; getent passwd new | grep -q ":/usr/bin/zsh$"; [ -s /home/u/.zshrc ]
+  runuser -l u -c "/repo/bin/tokmod zsh" | grep -q already; echo "zsh PASS"; kill %1'
