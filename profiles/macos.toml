@@ -6,6 +6,8 @@ needs_remap = true
 #   Command (key left of the space bar) = Ctrl    Option (Windows key) = Alt    Control (Ctrl key) = Meta
 
 [shortcuts.kwin]
+# The agent's panel: the key left of 1, whichever sign it has
+tokmod-agent = ["Meta+`", "Meta+^", "Meta+Dead_Circumflex", "Meta+Ctrl+Shift+A"]
 "Walk Through Windows" = ["Ctrl+Tab"]
 "Walk Through Windows (Reverse)" = ["Ctrl+Shift+Tab"]
 # Command and the key left of 1, or on German keyboards the one left of Y.
@@ -47,8 +49,3 @@ _launch = ["Ctrl+Shift+5"]
 name = "System Settings"
 command = ["systemsettings"]
 keys = ["Meta+,"]
-
-[launchers.agent]
-name = "Agent"
-command = ["konsole", "-e", "@tokmod", "agent"]
-keys = ["Meta+Ctrl+Shift+A"]

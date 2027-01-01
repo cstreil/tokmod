@@ -165,8 +165,10 @@ def launch(key: str) -> None:
 
 
 def _expand(item: str) -> list[str]:
-    if item == "@tokmod":
-        return [str(ROOT / "bin/tokmod")]
+    if item == "@terminal":
+        from . import terminal  # imports this module
+
+        return terminal.command()
     if item == "@browser":
         import subprocess
 

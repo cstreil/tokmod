@@ -13,7 +13,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from . import ROOT, Error, paths
+from . import ROOT, Error, paths, units
 from .profiles import Profile
 
 VERSION = "0.15.21"
@@ -22,7 +22,6 @@ SHA256 = "1a9ada9b8ea9c4e1e6c147574ca717228317c7fa8aa05211d6d33ee6ecee023d"  # o
 
 INSTALLED = Path("/etc/tokmod/xremap.yml")
 BRIDGE = "tokmod-remap-bridge.service"
-WANTS = paths.USER_UNITS / "graphical-session.target.wants" / BRIDGE
 
 
 def active(profile: Profile) -> bool:
@@ -59,18 +58,9 @@ def install(profile: Profile) -> None:
         raise Error(f"Profile '{profile.name}' has no remap config")
     validate(profile.remap)
     _root("install", pwd.getpwuid(os.getuid()).pw_name, str(os.getuid()), binary(), SHA256, profile.remap)
-    paths.USER_UNITS.mkdir(parents=True, exist_ok=True)
-    unit = paths.USER_UNITS / BRIDGE
-    unit.write_bytes((ROOT / "remap" / BRIDGE).read_bytes())
-    WANTS.parent.mkdir(exist_ok=True)
-    WANTS.unlink(missing_ok=True)
-    WANTS.symlink_to(f"../{BRIDGE}")
-    subprocess.run(["systemctl", "--user", "daemon-reload"])
+    units.install(BRIDGE, (ROOT / "remap" / BRIDGE).read_text(encoding="utf-8"))
 
 
 def uninstall() -> None:
     _root("uninstall")
-    subprocess.run(["systemctl", "--user", "stop", BRIDGE])
-    WANTS.unlink(missing_ok=True)
-    (paths.USER_UNITS / BRIDGE).unlink(missing_ok=True)
-    subprocess.run(["systemctl", "--user", "daemon-reload"])
+    units.uninstall(BRIDGE)

@@ -18,7 +18,7 @@ keymap:
   - name: Terminals, where Control stays Control
     exact_match: true
     application:
-      only: [/konsole/, /yakuake/, /(?i)alacritty/, /kitty/, /ghostty/, /wezterm/, /foot/, /(?i)ptyxis/]
+      only: [/konsole/, tokmod-agent, /yakuake/, /(?i)alacritty/, /kitty/, /ghostty/, /wezterm/, /foot/, /(?i)ptyxis/]
     remap:
       C-c: C-Shift-c
       C-v: C-Shift-v

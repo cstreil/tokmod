@@ -58,6 +58,12 @@ def load_component(component: str, label: str) -> None:
     _call(*DAEMON, "unregister", "ss", component, "")
 
 
+def invoke(action: Action) -> None:
+    """Does what pressing the action's key does."""
+    path = _call(*DAEMON, "getComponent", "s", action[0])[0]
+    _call(path, COMPONENT, "invokeShortcut", "s", action[1])
+
+
 def forget_component(component: str) -> None:
     path = _call(*DAEMON, "getComponent", "s", component)[0]
     _call(path, COMPONENT, "cleanUp")

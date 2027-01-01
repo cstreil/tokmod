@@ -1,7 +1,7 @@
 import argparse
 import sys
 
-from . import ROOT, Error, accel, agent, profiles, remap, shortcuts
+from . import ROOT, Error, accel, agent, panel, profiles, remap, shell, shortcuts, terminal
 from .keys import show
 
 
@@ -31,6 +31,7 @@ def _parser() -> argparse.ArgumentParser:
 
     keys = top.add_parser("keys", help="Shortcut profiles").add_subparsers(required=True, metavar="COMMAND")
     add(keys, "list", _list, "List the profiles")
+    add(keys, "show", _show, "Print the keys of a profile").add_argument("profile")
     command = add(keys, "apply", _apply, "Switch to a profile")
     command.add_argument("profile")
     command.add_argument("-n", "--dry-run", action="store_true", help="only show what would change")
@@ -45,6 +46,18 @@ def _parser() -> argparse.ArgumentParser:
     add(group, "uninstall", lambda _: remap.uninstall(), "Remove the remapper")
 
     top.add_parser("agent", help="Start the agent; everything behind it is passed on")
+    add(top, "agent-loop", lambda _: agent.loop(), "Start the agent again and again, for the panel")
+    add(top, "agent-installed", lambda _: sys.exit(not agent.installed()), "Exit code 0 when the agent is there")
+    group = top.add_parser("panel", help="The agent's terminal").add_subparsers(required=True, metavar="COMMAND")
+    add(group, "install", lambda _: panel.install(), "Start it now and at every login")
+    add(group, "uninstall", lambda _: panel.uninstall(), "Remove it")
+    add(group, "run", lambda _: terminal.run_panel(ROOT / "bin/tokmod", panel.ID), "Its terminal, for the service")
+    add(group, "toggle", lambda _: panel.toggle(), "Show or hide it")
+    group = top.add_parser("foot", help="foot as the default terminal").add_subparsers(required=True, metavar="COMMAND")
+    add(group, "install", lambda _: terminal.install(), "Install it in the home folder and make it the default")
+    add(group, "uninstall", lambda _: terminal.uninstall(), "Remove it; the terminal from before is the default again")
+    add(top, "zsh", _zsh, "Make Zsh the login shell")
+
     command = add(top, "backup", lambda args: print(agent.backup(args.files)), "Copy files away before changing them")
     command.add_argument("files", nargs="+")
     add(top, "setup", _setup, "Link tokmod and the agent skills into the home folder")
@@ -59,6 +72,11 @@ def _list(_) -> None:
     active = shortcuts.State.load().profile
     for name in profiles.names():
         print(f"{'*' if name == active else ' '} {name:12} {profiles.load(name).description}")
+
+
+def _show(args) -> None:
+    for (component, action), keys in profiles.load(args.profile).wanted().items():
+        print(f"{show(keys)}: {component} / {action}")
 
 
 def _print(result: shortcuts.Result) -> None:
@@ -112,6 +130,11 @@ def _remap_install(args) -> None:
     remap.install(profiles.load(args.profile))
     print("Installed. Restart the computer once, then the terminal exceptions work too.")
     print("Emergency stop until the next restart: Ctrl+Alt+Shift+Esc")
+
+
+def _zsh(_) -> None:
+    changed = shell.use_zsh()
+    print(f"Changed, from the next login on: {', '.join(changed)}" if changed else "Zsh is the login shell already.")
 
 
 def _setup(_) -> None:

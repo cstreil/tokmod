@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Description": "Slides the agent's terminal in from the top of the screen",
+        "Id": "tokmod-agent",
+        "License": "MIT",
+        "Name": "Agent Panel of tokmod",
+        "Version": "1"
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

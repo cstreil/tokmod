@@ -4,4 +4,4 @@ RUN sed -i '/^DownloadUser/d; /^DisableSandbox/d; /^\[options\]/a DisableSandbox
  && rm -rf /var/cache/pacman/pkg/*
 RUN useradd -m u
 # A container may not grant it, and then the program does not start at all.
-RUN setcap -r /usr/bin/kwin_wayland && pacman -S --noconfirm diffutils
+RUN setcap -r /usr/bin/kwin_wayland && pacman -S --noconfirm diffutils git zsh

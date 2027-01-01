@@ -9,7 +9,7 @@ keymap:
   - name: Terminals, where Ctrl+C interrupts
     exact_match: true
     application:
-      only: [/konsole/, /yakuake/, /(?i)alacritty/, /kitty/, /ghostty/, /wezterm/, /foot/, /(?i)ptyxis/]
+      only: [/konsole/, tokmod-agent, /yakuake/, /(?i)alacritty/, /kitty/, /ghostty/, /wezterm/, /foot/, /(?i)ptyxis/]
     remap:
       Super-c: C-Shift-c
       Super-v: C-Shift-v

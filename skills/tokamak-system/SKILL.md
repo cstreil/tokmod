@@ -45,6 +45,12 @@ For a change, create `~/.config/tokmod/profiles/NAME.toml` with `extends = "omar
 
 Emergency stop of the remapper: Ctrl+Alt+Shift+Esc.
 
+## The terminal you may be running in
+
+You probably run in the panel that slides in from the top: the user service `tokmod-agent`. Stopping or restarting it ends you, so say so first. The default terminal is foot, in `~/.local/share/tokmod-foot`, settings in `~/.config/foot/foot.ini`; Konsole is there as well. The login shell is Zsh: aliases and the like go to `~/.zshrc`, which also loads KDE Linux's defaults.
+
+`uninstall.sh` in `tokmod path` removes all of tokmod, this skill included.
+
 ## Updates and going back
 
 ```sh

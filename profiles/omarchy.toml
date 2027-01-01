@@ -7,6 +7,8 @@ Meta+1 to Meta+0 only reach desktops that exist: add them in System Settings > V
 # Ids: "tokmod keys actions". A key used here is taken from every other action. [] leaves an action without keys.
 
 [shortcuts.kwin]
+# The agent's panel: the key left of 1, whichever sign it has
+tokmod-agent = ["Meta+`", "Meta+^", "Meta+Dead_Circumflex", "Meta+Ctrl+Shift+A"]
 "Window Close" = ["Meta+W", "Meta+Q", "Alt+F4"]
 "Window Fullscreen" = ["Meta+F"]
 "Window Maximize" = ["Meta+Alt+F"]
@@ -82,7 +84,7 @@ _launch = ["Meta+Ctrl+C"]
 
 [launchers.terminal]
 name = "Terminal"
-command = ["konsole"]
+command = ["@terminal"]
 keys = ["Meta+Return"]
 
 [launchers.browser]
@@ -124,8 +126,3 @@ keys = ["Meta+Ctrl+D"]
 name = "Network"
 command = ["systemsettings", "kcm_networkmanagement"]
 keys = ["Meta+Ctrl+N"]
-
-[launchers.agent]
-name = "Agent"
-command = ["konsole", "-e", "@tokmod", "agent"]
-keys = ["Meta+Ctrl+Shift+A"]

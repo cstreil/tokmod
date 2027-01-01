@@ -26,6 +26,7 @@ NAMED = {
     "PageDown": 0x01000017,
     "Search": 0x01000092,
     "ScreenSaver": 0x010000BA,
+    "Dead_Circumflex": 0x01001252,  # left of 1 on German keyboards
     "Meta": 0x01000022,  # the key pressed alone
     "Space": 0x20,
     "Plus": 0x2B,

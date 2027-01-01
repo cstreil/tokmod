@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import subprocess
 import time
 import tomllib
 from pathlib import Path
@@ -25,15 +26,41 @@ def command() -> list[str]:
     return value
 
 
-def run(args: list[str]) -> None:
-    """Replaces this process with the agent, started in the home folder."""
-    argv = command() + args
+def installed() -> bool:
     # Started by a shortcut, PATH may lack the folder that the agents' installers use.
     os.environ["PATH"] = f"{LINK.parent}:{os.environ.get('PATH', os.defpath)}"
-    if not shutil.which(argv[0]):
+    return bool(shutil.which(command()[0]))
+
+
+def _prepare() -> list[str]:
+    argv = command()
+    if not installed():
         raise Error(f"The agent '{argv[0]}' is not installed. See README.md, or choose another one in {CONFIG}")
     os.chdir(Path.home())
+    return argv
+
+
+def run(args: list[str]) -> None:
+    """Replaces this process with the agent, started in the home folder."""
+    argv = _prepare() + args
     os.execvp(argv[0], argv)
+
+
+def loop() -> None:
+    """For the panel, whose terminal stays: when the agent ends, Enter starts it again."""
+    while True:
+        try:
+            subprocess.run(_prepare())
+        except Error as error:
+            print(error)
+        except KeyboardInterrupt:
+            pass
+        try:
+            input("\nPress Enter to start the agent. ")
+        except KeyboardInterrupt:
+            pass
+        except EOFError:
+            return
 
 
 def _links() -> dict[Path, Path]:
