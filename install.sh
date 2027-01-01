@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs or updates everything: the keyboard profile, the remapper, the agent with its panel, foot, Zsh.
+# Installs or updates everything: the history of the settings, the keyboard profile, the remapper, the agent with its panel, foot, Zsh.
 #   install.sh [--profile NAME] [--no-remap] [--no-agent] [--no-foot] [--force]
 # Run from a copy of the repository it uses that copy; otherwise it gets one to ~/.local/share/tokmod.
 set -eu
@@ -30,6 +30,7 @@ main() {
   t=$here/bin/tokmod
   "$t" keys show "$profile" >/dev/null   # a wrong name ends here, before anything is changed
 
+  step "History of the settings"; "$t" history save -m "Before installing tokmod"; "$t" history install
   step "Command and agent skill"; "$t" setup
   step "Zsh"; "$t" zsh
   if [ -n "$foot" ]; then step "foot as the default terminal"; "$t" foot install; fi
@@ -41,6 +42,8 @@ main() {
   fi
   if [ -n "$remap" ]; then step "Keys inside applications (asks for the password)"; "$t" remap install "$profile"; fi
   step "Shortcuts"; "$t" keys apply "$profile"
+
+  "$t" history save -m "Install tokmod" >/dev/null
 
   step "Done"
   [ -z "$agent" ] || echo "The agent: Meta and the key left of 1."

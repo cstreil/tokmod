@@ -1,7 +1,7 @@
 import argparse
 import sys
 
-from . import ROOT, Error, accel, agent, panel, profiles, remap, shell, shortcuts, terminal
+from . import ROOT, Error, accel, agent, history, panel, profiles, remap, shell, shortcuts, terminal
 from .keys import show
 
 
@@ -58,6 +58,23 @@ def _parser() -> argparse.ArgumentParser:
     add(group, "install", lambda _: terminal.install(), "Install it in the home folder and make it the default")
     add(group, "uninstall", lambda _: terminal.uninstall(), "Remove it; the terminal from before is the default again")
     add(top, "zsh", _zsh, "Make Zsh the login shell")
+
+    group = top.add_parser("history", help="Every version of the settings").add_subparsers(required=True, metavar="COMMAND")
+    command = add(group, "save", _history_save, "Save what has changed now, without waiting for the service")
+    command.add_argument("-m", "--message", help="what was changed and why")
+    command = add(group, "log", lambda args: print(history.log(args.file, args.count)), "List the versions, of one file or all")
+    command.add_argument("file", nargs="?")
+    command.add_argument("-n", "--count", type=int, default=30)
+    command = add(group, "show", lambda args: print(history.show(args.version)), "Show what a version changed")
+    command.add_argument("version")
+    command = add(group, "undo", lambda args: _written(history.undo(args.version)), "Take back one version, keep the later ones")
+    command.add_argument("version")
+    command = add(group, "restore", lambda args: _written(history.restore(args.version, args.files)), "Put files back as they were in a version")
+    command.add_argument("version")
+    command.add_argument("files", nargs="+")
+    add(group, "install", lambda _: history.install(), "Save by itself, now and after every login")
+    add(group, "uninstall", lambda _: history.uninstall(), "Stop that; what is saved stays")
+    add(group, "watch", lambda _: history.watch(), "Save every minute, for the service")
 
     command = add(top, "backup", lambda args: print(agent.backup(args.files)), "Copy files away before changing them")
     command.add_argument("files", nargs="+")
@@ -139,6 +156,17 @@ def _remap_install(args) -> None:
 def _zsh(_) -> None:
     changed = shell.use_zsh()
     print(f"Changed, from the next login on: {', '.join(changed)}" if changed else "Zsh is the login shell already.")
+
+
+def _history_save(args) -> None:
+    version = history.save(args.message)
+    print(f"Saved as {version}." if version else "Nothing has changed since the last version.")
+
+
+def _written(files: list[str]) -> None:
+    for file in files:
+        print(file)
+    print("Programs that are running may need a restart, Plasma a new login." if files else "Nothing to change.")
 
 
 def _setup(_) -> None:

@@ -1,0 +1,13 @@
+[Unit]
+Description=Saves Every Version of the Settings
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart="@TOKMOD@" history watch
+Restart=always
+RestartSec=10
+Nice=10
+
+[Install]
+WantedBy=graphical-session.target

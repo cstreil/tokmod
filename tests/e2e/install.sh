@@ -17,6 +17,8 @@ podman run --rm --user u -v "$here/../..:/repo:ro" tokmod-plasma dbus-run-sessio
   sh -s -- --force --no-remap < /tmp/i | grep -q "0 actions changed" || { echo "FAIL: second run"; exit 1; }
   export PATH=~/.local/bin:$PATH
   tokmod keys list; tokmod agent --version || true; foot --version; tokmod path
+  tokmod history log | grep -q "Install tokmod"; tokmod history log | grep -q "First version\|Before installing"
+  tokmod history log ~/.config/foot/foot.ini
   ~/.local/share/tokmod/uninstall.sh >/dev/null
   [ -z "$(find ~/.local/bin ~/.agents ~/.config/systemd ~/.local/share/kwin ~/.local/share/kglobalaccel -name "*tokmod*" -o -name "foot*" -o -name "tokamak*")" ] || { echo "FAIL: left behind"; exit 1; }
   echo "install PASS"'

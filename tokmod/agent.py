@@ -14,15 +14,23 @@ DEFAULT = ["a0"]
 LINK = Path.home() / ".local/bin/tokmod"
 
 
-def command() -> list[str]:
+def settings(section: str, key: str, default: list[str]) -> list[str]:
+    """A list of strings from config.toml."""
     if not CONFIG.exists():
-        return DEFAULT
+        return default
     try:
-        value = tomllib.loads(CONFIG.read_text(encoding="utf-8")).get("agent", {}).get("command", DEFAULT)
+        value = tomllib.loads(CONFIG.read_text(encoding="utf-8")).get(section, {}).get(key, default)
     except tomllib.TOMLDecodeError as error:
         raise Error(f"{CONFIG}: {error}") from error
-    if not isinstance(value, list) or not value or not all(isinstance(item, str) for item in value):
-        raise Error(f"{CONFIG}: agent.command must be a list of strings")
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        raise Error(f"{CONFIG}: {section}.{key} must be a list of strings")
+    return value
+
+
+def command() -> list[str]:
+    value = settings("agent", "command", DEFAULT)
+    if not value:
+        raise Error(f"{CONFIG}: agent.command is empty")
     return value
 
 

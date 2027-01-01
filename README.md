@@ -4,6 +4,7 @@ Ergänzungen für [Tokamak](https://tokam.ac/) (und weitgehend auch KDE Linux), 
 
 - **Tastaturprofile** für das ganze System: `omarchy`, `macos` oder eigene, jederzeit umschaltbar und rücknehmbar.
 - **Ein KI-Agent**, der das System kennt und es verwaltet, in einem Terminal, das von oben ins Bild klappt. Voreinstellung ist A0 Lite, jeder andere Agent für das Terminal geht auch.
+- **Eine Historie** der Einstellungen: jede Änderung, auch die des Agenten, lässt sich einzeln zurücknehmen.
 - **foot** als Standard-Terminal.
 - **Zsh** als Login-Shell. KDE Linux ist schon so eingestellt; geprüft und bei Bedarf geändert wird es trotzdem.
 
@@ -25,7 +26,7 @@ Danach einmal neu starten. Optionen: `--profile macos`, `--no-remap`, `--no-agen
 
 **Aktualisieren:** `git -C ~/.local/share/tokmod pull && ~/.local/share/tokmod/install.sh`. Eigene Profile in `~/.config/tokmod` bleiben.
 
-**Entfernen:** `~/.local/share/tokmod/uninstall.sh`. Der Agent, Zsh und die eigenen Profile bleiben.
+**Entfernen:** `~/.local/share/tokmod/uninstall.sh`. Der Agent, Zsh, die eigenen Profile und die Historie (`~/.local/state/tokmod/history`) bleiben.
 
 Wird der Ordner verschoben, `install.sh` dort noch einmal ausführen.
 
@@ -107,8 +108,29 @@ Was der Agent über das System weiß, steht in `skills/tokamak-system/SKILL.md`.
 ### Was ihn begrenzt
 
 - **Ohne Root kann er am System nichts ändern.** Root gibt es nur über `run0` mit der Passwortabfrage von Plasma. Den Befehl dort lesen, bevor man zustimmt.
-- **Im Home-Ordner hält ihn nichts auf.** Nachfragen und Sichern (`tokmod backup`) sind Anweisungen im Skill, keine Sperre. Er kann lesen, was du lesen kannst, und was er liest, geht an den Anbieter des Modells. Wer das nicht will, nimmt ein lokales Modell.
+- **Im Home-Ordner hält ihn nichts auf.** Nachfragen ist eine Anweisung im Skill, keine Sperre. Was er an Einstellungen ändert, steht in der Historie; andere Dateien und die Historie selbst könnte er löschen. Er kann lesen, was du lesen kannst, und was er liest, geht an den Anbieter des Modells. Wer das nicht will, nimmt ein lokales Modell.
 - xremap läuft unter einem eigenen Benutzer, damit weder der Agent noch andere Programme die Tastatur mitlesen können.
+
+## Historie
+
+Ein Dienst sichert geänderte Einstellungen jede Minute in ein lokales Git-Repo, egal wer sie geändert hat. Der Agent trägt seine Änderungen zusätzlich mit Begründung ein. Nichts davon verlässt den Rechner.
+
+```sh
+tokmod history log                   # alle Versionen; mit Datei: nur deren
+tokmod history show ID               # was sie geändert hat
+tokmod history undo ID               # nur diese zurücknehmen, spätere bleiben
+tokmod history restore ID DATEI      # ganze Datei wie in dieser Version; ID^ ist die davor
+```
+
+- **Drin:** KDE-Einstellungen, Shell, foot, eigene Dienste, Starter, Widgets, `~/.local/bin` und was in `/etc` ohne Root lesbar ist. Dort fragt `undo` nach dem Passwort.
+- **Nicht drin:** Ordner anderer Programme in `~/.config` (Browserprofile, Logins), Dateien, deren Name nach Zugangsdaten klingt, Dateien über 512 KB und die Tastenkürzel (dafür `tokmod keys`). Steht ein Passwort in einer gesicherten Datei, bleibt es auch nach dem Löschen in der Historie.
+- Änderungen innerhalb derselben Minute landen zusammen in einer Version, wenn niemand `tokmod history save -m "…"` aufruft.
+- Mehr aufnehmen, in `~/.config/tokmod/config.toml`:
+
+```toml
+[history]
+extra = ["~/.config/mpv", "~/.config/nvim"]
+```
 
 ## foot
 

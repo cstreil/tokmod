@@ -9,6 +9,7 @@ Keyboard profiles and an agent integration for Tokamak / KDE Linux. `README.md` 
 - `remap/root.sh` is the only code that runs as root. Keep it small and its input checked.
 - The desktop user must not get access to input devices (no `input` group): the agent runs as that user.
 - The agent panel: `kwin/tokmod-agent` moves the window, `panel/` keeps its terminal running, `tokmod/panel.py` installs both.
+- `tokmod/history.py` is for any agent, so it watches files and has no hooks into one. Git only computes there, it never writes to the files.
 - foot is optional everywhere: `terminal.command()` falls back to Konsole.
 - Skills in `skills/` are for any agent: no instructions that only one of them understands.
 - After a change run the checks under "Prüfen" in `README.md`. `tests/e2e` when shortcuts, the panel, foot or the installer are concerned.

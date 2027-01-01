@@ -1,10 +1,11 @@
 import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from tokmod import Error, agent, paths, profiles
+from tokmod import Error, agent, history, paths, profiles
 from tokmod.keys import parse, show
 from tokmod.shortcuts import plan, quote
 
@@ -103,6 +104,118 @@ class Files(unittest.TestCase):
             self.assertEqual((second / file.relative_to("/")).read_text(), "2")
             with self.assertRaises(Error):
                 agent.backup([os.path.join(name, "missing")])
+
+
+class History(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.home = Path(folder.name).resolve() / "home"
+        self.etc = self.home.parent / "etc"
+        self.config = self.home / ".config"
+        (self.config / "foot").mkdir(parents=True)
+        self.etc.mkdir()
+        for target, name, value in (
+            (history, "HOME", self.home), (history, "ETC", self.etc), (history, "FOLDER", self.home / "state/history"),
+            (paths, "CONFIG", self.config / "tokmod"), (paths, "DATA", self.home / ".local/share"),
+            (agent, "CONFIG", self.config / "tokmod/config.toml"),
+        ):
+            patch = mock.patch.object(target, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.rc = self.config / "kwinrc"
+        self.rc.write_text("".join(f"line{n}=0\n" for n in range(30)))
+        history.save()
+
+    def change(self, old, new, message=None):
+        self.rc.write_text(self.rc.read_text().replace(old, new))
+        return history.save(message)
+
+    def test_undo_keeps_later_changes_and_permissions(self):
+        self.rc.chmod(0o640)
+        first = self.change("line2=0", "line2=1", "why")
+        self.change("line25=0", "line25=1")
+        self.assertEqual(history.undo(first), [str(self.rc)])
+        text = self.rc.read_text()
+        self.assertIn("line2=0\n", text)
+        self.assertIn("line25=1\n", text)
+        self.assertEqual(self.rc.stat().st_mode & 0o777, 0o640)
+        self.assertIn("Undo", history.log(str(self.rc), 1))
+
+    def test_undo_of_overwritten_lines_changes_nothing(self):
+        first = self.change("line2=0", "line2=1")
+        self.change("line2=1", "line2=2")
+        before = self.rc.read_text()
+        with self.assertRaises(Error):
+            history.undo(first)
+        self.assertEqual(self.rc.read_text(), before)
+        history.restore(f"{first}^", [str(self.rc)])
+        self.assertIn("line2=0\n", self.rc.read_text())
+
+    def test_unsaved_changes_survive_an_undo(self):
+        first = self.change("line2=0", "line2=1")
+        self.rc.write_text(self.rc.read_text().replace("line25=0", "line25=unsaved"))
+        history.undo(first)
+        self.assertIn("line25=unsaved", self.rc.read_text())
+
+    def test_new_deleted_binary_and_linked_files(self):
+        binary, link, odd = self.config / "foot/b", self.config / "foot/l", self.config / "foot/ä [x]\n"
+        created = b"\0\r\n\xff"
+        binary.write_bytes(created)
+        link.symlink_to("/nowhere")
+        odd.write_text("1")
+        added = history.save()
+        for file in (binary, link, odd):
+            file.unlink()
+        removed = history.save()
+        history.undo(removed)
+        self.assertEqual(binary.read_bytes(), created)
+        self.assertEqual(os.readlink(link), "/nowhere")
+        self.assertEqual(odd.read_text(), "1")
+        self.assertEqual(binary.stat().st_mode & 0o777, 0o600)
+        history.undo(added)
+        self.assertFalse(binary.exists() or link.is_symlink() or odd.exists())
+
+    def test_secrets_profiles_and_large_files_stay_out(self):
+        (self.config / "chromium").mkdir()
+        for name in ("chromium/Cookies", "api-token", "kglobalshortcutsrc"):
+            (self.config / name).write_text("x")
+        (self.config / "bigrc").write_bytes(b"x" * (history.LIMIT + 1))
+        self.assertIsNone(history.save())
+
+    def test_file_that_grows_too_large_is_not_recorded_as_deleted(self):
+        self.rc.write_bytes(b"x" * (history.LIMIT + 1))
+        self.assertIsNone(history.save())
+
+    def test_extra_folders_and_linked_config(self):
+        real = self.home / "dotfiles"
+        real.mkdir()
+        (real / "init.lua").write_text("1")
+        (self.config / "nvim").symlink_to(real)
+        (self.config / "tokmod").mkdir()
+        (self.config / "tokmod/config.toml").write_text(f'[history]\nextra = ["{self.config}/nvim"]')
+        history.save()
+        self.assertTrue(history.log(str(self.config / "nvim/init.lua"), 1))
+
+    def test_etc_goes_through_root_and_cancelling_leaves_home_alone(self):
+        conf = self.etc / "x.conf"
+        conf.write_text("1")
+        history.save()
+        conf.write_text("2")
+        first = self.change("line2=0", "line2=1")
+        with mock.patch.object(history, "_root", side_effect=Error("cancelled")), self.assertRaises(Error):
+            history.undo(first)
+        self.assertIn("line2=1", self.rc.read_text())
+        with mock.patch.object(history, "_root", side_effect=lambda *command: subprocess.run(command, check=True)):
+            history.undo(first)
+        self.assertEqual(conf.read_text(), "1")
+        self.assertIn("line2=0", self.rc.read_text())
+
+    def test_wrong_versions_and_files(self):
+        for call in (lambda: history.undo("HEAD"), lambda: history.undo("--all"), lambda: history.show("nope"),
+                     lambda: history.restore("HEAD", ["/nowhere"]), lambda: history.log("/nowhere", 1)):
+            with self.assertRaises(Error):
+                call()
 
 
 if __name__ == "__main__":
