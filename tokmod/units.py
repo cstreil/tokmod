@@ -23,6 +23,10 @@ def start(name: str) -> None:
     _systemctl("start", name)
 
 
+def restart(name: str) -> None:
+    _systemctl("restart", name)
+
+
 def uninstall(name: str) -> None:
     _systemctl("stop", name)
     (WANTS / name).unlink(missing_ok=True)

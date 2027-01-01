@@ -4,10 +4,13 @@ It runs as a system service with a user of its own. The desktop user never gets 
 neither do the user's programs, the agent included.
 """
 
+import grp
 import hashlib
 import io
+import json
 import os
 import pwd
+import socket
 import subprocess
 import urllib.request
 import zipfile
@@ -21,6 +24,7 @@ URL = f"https://github.com/xremap/xremap/releases/download/v{VERSION}/xremap-lin
 SHA256 = "1a9ada9b8ea9c4e1e6c147574ca717228317c7fa8aa05211d6d33ee6ecee023d"  # of the binary in the archive
 
 INSTALLED = Path("/etc/tokmod/xremap.yml")
+SERVICE = "tokmod-remap.service"
 BRIDGE = "tokmod-remap-bridge.service"
 
 
@@ -53,12 +57,55 @@ def _root(*args: str | Path) -> None:
         raise Error("The system part did not finish; nothing else was changed")
 
 
+def in_group() -> bool:
+    """Whether this session may open the bridge. A new member of the group is one only after the next start."""
+    try:
+        return grp.getgrnam(f"tokmod-{os.getuid()}").gr_gid in os.getgroups()
+    except KeyError:
+        return False
+
+
+def _window() -> str:
+    """The name of the active window, asked the way the remapper does."""
+    with socket.socket(socket.AF_UNIX) as bridge:
+        bridge.settimeout(2)
+        bridge.connect(f"/run/xremap/{os.getuid()}/xremap.sock")
+        bridge.sendall(b'"ActiveWindow"\n')
+        answer = json.loads(bridge.makefile().readline())
+    return answer["ActiveWindow"]["wm_class"] or "no name"
+
+
+def status() -> list[str]:
+    """Every link between a key and the exception for terminals, for finding the broken one."""
+
+    def output(*command: str) -> str:
+        return subprocess.run(command, capture_output=True, text=True).stdout.strip()
+
+    try:
+        window = _window()
+    except (OSError, ValueError, KeyError) as error:
+        window = f"unknown ({error!r})"
+    return [
+        f"config installed:  {'yes' if INSTALLED.exists() else 'no'}",
+        f"remapper:          {output('systemctl', 'is-active', SERVICE)}",
+        f"group:             {'yes' if in_group() else 'no, restart the computer'}",
+        f"bridge:            {output('systemctl', '--user', 'is-active', BRIDGE)}",
+        f"active window:     {window}",
+        "-- log of the remapper",
+        output("journalctl", "-b", "-u", SERVICE, "-n", "12", "--no-pager", "-o", "cat"),
+        "-- log of the bridge",
+        output("journalctl", "--user", "-b", "-u", BRIDGE, "-n", "12", "--no-pager", "-o", "cat"),
+    ]
+
+
 def install(profile: Profile) -> None:
     if not profile.remap:
         raise Error(f"Profile '{profile.name}' has no remap config")
     validate(profile.remap)
     _root("install", pwd.getpwuid(os.getuid()).pw_name, str(os.getuid()), binary(), SHA256, profile.remap)
     units.install(BRIDGE, (ROOT / "remap" / BRIDGE).read_text(encoding="utf-8"))
+    if in_group():
+        units.restart(BRIDGE)
 
 
 def uninstall() -> None:

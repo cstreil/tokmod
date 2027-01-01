@@ -43,6 +43,7 @@ def _parser() -> argparse.ArgumentParser:
 
     group = top.add_parser("remap", help="Keys inside applications").add_subparsers(required=True, metavar="COMMAND")
     add(group, "install", _remap_install, "Install the remapper with the config of a profile").add_argument("profile")
+    add(group, "status", lambda _: print("\n".join(remap.status())), "Show what works and what does not")
     add(group, "uninstall", lambda _: remap.uninstall(), "Remove the remapper")
 
     top.add_parser("agent", help="Start the agent; everything behind it is passed on")
@@ -128,7 +129,10 @@ def _check(_) -> None:
 
 def _remap_install(args) -> None:
     remap.install(profiles.load(args.profile))
-    print("Installed. Restart the computer once, then the terminal exceptions work too.")
+    if remap.in_group():
+        print("Installed.")
+    else:
+        print("Installed. Restart the computer once: until then Meta+C is Ctrl+C in terminals too.")
     print("Emergency stop until the next restart: Ctrl+Alt+Shift+Esc")
 
 

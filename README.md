@@ -43,6 +43,7 @@ tokmod keys list                 # Profile
 tokmod keys actions fenster      # IDs und Tasten aller Aktionen, mit Filter
 tokmod keys restore              # zurück zu den Tasten vor dem ersten Profil
 tokmod remap install omarchy     # Tasten in Programmen; danach einmal neu starten
+tokmod remap status              # wo es hakt, wenn Meta+C im Terminal nicht kopiert
 tokmod remap uninstall
 ```
 

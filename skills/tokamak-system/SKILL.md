@@ -43,7 +43,7 @@ tokmod keys check                 # check the profile files
 
 For a change, create `~/.config/tokmod/profiles/NAME.toml` with `extends = "omarchy"` (or the active profile) and only the differences. Examples are in `profiles/` of the repository (`tokmod path`). Keys inside applications come from `remap/*.yml` and need `tokmod remap install NAME`, which asks for the password.
 
-Emergency stop of the remapper: Ctrl+Alt+Shift+Esc.
+Emergency stop of the remapper: Ctrl+Alt+Shift+Esc. If Meta+C does not copy in terminals, `tokmod remap status` shows which link is broken.
 
 ## The terminal you may be running in
 
