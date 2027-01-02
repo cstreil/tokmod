@@ -10,7 +10,7 @@ from pathlib import Path
 from . import ROOT, Error, paths
 
 CONFIG = paths.CONFIG / "config.toml"
-DEFAULT = ["a0"]
+DEFAULT = ["omp", "--allow-home"]
 LINK = Path.home() / ".local/bin/tokmod"
 
 
@@ -72,7 +72,7 @@ def loop() -> None:
 
 
 def _links() -> dict[Path, Path]:
-    # ~/.agents/skills is the shared place (A0 Lite, Pi, Codex and others). Claude Code only reads its own.
+    # ~/.agents/skills is the shared place (OMP, Pi, Codex and others). Claude Code only reads its own.
     folders = [Path.home() / ".agents/skills"]
     if (Path.home() / ".claude").is_dir():
         folders.append(Path.home() / ".claude/skills")

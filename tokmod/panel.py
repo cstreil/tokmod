@@ -2,6 +2,7 @@
 
 import shutil
 import subprocess
+import time
 
 from . import ROOT, Error, accel, paths, units
 
@@ -24,9 +25,22 @@ def _enable(on: bool) -> None:
     subprocess.run(["kwriteconfig6", "--file", "kwinrc", "--group", "Plugins", "--key", f"{ID}Enabled", *value], check=True)
     scripting = ("/Scripting", "org.kde.kwin.Scripting")
     _kwin(*scripting, "unloadScript", "s", ID)
-    if on:
-        number = _kwin(*scripting, "loadScript", "ss", str(SCRIPT / "contents/code/main.js"), ID).split()[1]
-        _kwin(f"/Scripting/Script{number}", "org.kde.kwin.Script", "run")
+    if not on:
+        return
+    # KWin deletes an unloaded script only in its event loop, and loading by hand right after an unload can
+    # reuse the D-Bus object path of a script that is still there; the new script then never runs and the
+    # shortcut stays silent. So let KWin load it itself, as it does at login.
+    for _ in range(100):
+        time.sleep(0.05)
+        if _kwin(*scripting, "isScriptLoaded", "s", ID) == "b false":
+            break
+    time.sleep(0.2)
+    _kwin(*scripting, "start")
+    for _ in range(100):
+        if _kwin(*scripting, "isScriptLoaded", "s", ID) == "b true":
+            return
+        time.sleep(0.05)
+    raise Error("KWin did not load the agent panel script")
 
 
 def install() -> None:

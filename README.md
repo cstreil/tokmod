@@ -3,7 +3,7 @@
 Ergänzungen für [Tokamak](https://tokam.ac/) (und weitgehend auch KDE Linux), ohne das System selbst zu patchen:
 
 - **Tastaturprofile** für das ganze System: `omarchy`, `macos` oder eigene, jederzeit umschaltbar und rücknehmbar.
-- **Ein KI-Agent**, der das System kennt und es verwaltet, in einem Terminal, das von oben ins Bild klappt. Voreinstellung ist A0 Lite, jeder andere Agent für das Terminal geht auch.
+- **Ein KI-Agent**, der das System kennt und es verwaltet, in einem Terminal, das von oben ins Bild klappt. Voreinstellung ist [OMP](https://omp.sh/), jeder andere Agent für das Terminal geht auch.
 - **Eine Historie** der Einstellungen: jede Änderung, auch die des Agenten, lässt sich einzeln zurücknehmen.
 - **foot** als Standard-Terminal.
 - **Zsh** als Login-Shell. KDE Linux ist schon so eingestellt; geprüft und bei Bedarf geändert wird es trotzdem.
@@ -82,7 +82,7 @@ keys = ["Meta+Shift+M"]
 
 ## Agent
 
-**Meta und die Taste links neben der 1** klappt ihn ein und aus, ebenso Meta+Strg+Umschalt+A (Profil `macos`: Strg+Alt+Umschalt+A). Er läuft als Dienst `tokmod-agent` im Hintergrund weiter, auch ausgeblendet. Beim ersten Öffnen fragt A0 Lite nach Anbieter und Schlüssel. Beendet man ihn, startet Enter ihn neu.
+**Meta und die Taste links neben der 1** klappt ihn ein und aus, ebenso Meta+Strg+Umschalt+A (Profil `macos`: Strg+Alt+Umschalt+A). Auf deutschen Tastaturen ist die Taste links neben der 1 eine Tottaste, und KWin kann Tottasten nicht als Kurzbefehl binden. Die Remapper-Dateien legen sie deshalb auf F20 um; ohne Remapper geht Meta+Strg+Umschalt+A. Er läuft als Dienst `tokmod-agent` im Hintergrund weiter, auch ausgeblendet. Beim ersten Öffnen meldet man OMP an und wählt ein Modell. Beendet man ihn, startet Enter ihn neu.
 
 `tokmod agent` startet einen zweiten in jedem anderen Terminal.
 

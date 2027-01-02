@@ -6,6 +6,13 @@ keymap:
     remap:
       C-M-Shift-Esc: { action: exit }
 
+  # The key left of 1 is a dead key on German keyboards, which KWin cannot bind as a global shortcut. The panel's
+  # shortcut in the profiles is Meta+F20 for this.
+  - name: Agent panel, key left of 1
+    exact_match: true
+    remap:
+      Super-grave: Super-F20
+
   - name: Terminals, where Ctrl+C interrupts
     exact_match: true
     application:

@@ -6,8 +6,9 @@ needs_remap = true
 #   Command (key left of the space bar) = Ctrl    Option (Windows key) = Alt    Control (Ctrl key) = Meta
 
 [shortcuts.kwin]
-# The agent's panel: the key left of 1, whichever sign it has
-tokmod-agent = ["Meta+`", "Meta+^", "Meta+Dead_Circumflex", "Meta+Ctrl+Shift+A"]
+# The agent's panel: Command and the key left of 1 (Ctrl+F20 comes from the remapper: a dead key cannot be a
+# global shortcut), and as a fallback Control+Option+Shift+A (Meta+Ctrl+Shift+A as Plasma sees it).
+tokmod-agent = ["Ctrl+F20", "Meta+Ctrl+Shift+A"]
 "Walk Through Windows" = ["Ctrl+Tab"]
 "Walk Through Windows (Reverse)" = ["Ctrl+Shift+Tab"]
 # Command and the key left of 1, or on German keyboards the one left of Y.

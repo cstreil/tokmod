@@ -54,6 +54,9 @@ keymap:
   - name: Everywhere
     exact_match: true
     remap:
+      # Command and the key left of 1: a dead key on German keyboards, which KWin cannot bind as a global
+      # shortcut. The panel's shortcut in the profiles is Ctrl+F20 for this.
+      C-grave: C-F20
       # Command and arrows: start and end of the line and the document
       C-Left: Home
       C-Right: End

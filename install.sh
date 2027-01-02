@@ -36,7 +36,7 @@ main() {
   if [ -n "$foot" ]; then step "foot as the default terminal"; "$t" foot install; fi
   if [ -n "$agent" ]; then
     if ! "$t" agent-installed; then
-      step "A0 Lite"; curl -LsSf https://a0lite.agent-zero.ai/install.sh | sh
+      step "OMP"; curl -fsSL https://omp.sh/install | sh
     fi
     step "Agent panel"; "$t" panel install
   fi
