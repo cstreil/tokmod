@@ -76,7 +76,7 @@ keys = ["Meta+Shift+M"]
 
 ### Was anders ist als im Vorbild
 
-- **omarchy:** Kein Tiling. Meta+Pfeile wechseln das Fenster, Meta+Umschalt+Pfeile lassen es am Rand einrasten. Meta allein öffnet den Starter nicht mehr, sondern Meta+Alt+Leertaste; Meta+Leertaste öffnet die Suche.
+- **omarchy:** Tiling und Fensterwechsel wie in Plasma: Meta+Pfeile rasten am Rand ein, Meta+Alt+Pfeile wechseln das Fenster. Meta+Strg+Umschalt+Pfeile verschieben das Fenster auf einen anderen Bildschirm (bei Plasma: auf die Nachbar-Arbeitsfläche). Meta allein öffnet den Starter nicht mehr, sondern Meta+Alt+Leertaste; Meta+Leertaste öffnet die Suche.
 - **macos:** Command ist die Taste links neben der Leertaste (Alt), Option die Windows-Taste. Braucht xremap. Die rechte Alt-Taste bleibt AltGr.
 - Meta+Umschalt+Ziffer braucht auf normalem KDE Linux das Zeichen der Taste (`Meta+!`). Tokamak kann beides.
 
