@@ -55,8 +55,9 @@ keymap:
     exact_match: true
     remap:
       # Command and the key left of 1: a dead key on German keyboards, which KWin cannot bind as a global
-      # shortcut. The panel's shortcut in the profiles is Ctrl+F20 for this.
-      C-grave: C-F20
+      # shortcut. The panel's shortcut in the profiles is Ctrl+F19 for this. Not F20: the default XKB keymap
+      # maps FK20 to XF86AudioMicMute.
+      C-grave: C-F19
       # Command and arrows: start and end of the line and the document
       C-Left: Home
       C-Right: End

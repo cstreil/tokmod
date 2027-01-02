@@ -7,9 +7,9 @@ Meta+1 to Meta+0 only reach desktops that exist: add them in System Settings > V
 # Ids: "tokmod keys actions". A key used here is taken from every other action. [] leaves an action without keys.
 
 [shortcuts.kwin]
-# The agent's panel: the key left of 1 (F20 comes from the remapper: a dead key cannot be a global shortcut),
+# The agent's panel: the key left of 1 (F19 comes from the remapper: a dead key cannot be a global shortcut),
 # Meta+` on keyboards that have it, and as a fallback Meta+Ctrl+Shift+A.
-tokmod-agent = ["Meta+F20", "Meta+`", "Meta+Ctrl+Shift+A"]
+tokmod-agent = ["Meta+F19", "Meta+`", "Meta+Ctrl+Shift+A"]
 "Window Close" = ["Meta+W", "Meta+Q", "Alt+F4"]
 "Window Fullscreen" = ["Meta+F"]
 "Window Maximize" = ["Meta+Alt+F"]

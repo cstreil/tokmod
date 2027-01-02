@@ -82,7 +82,7 @@ keys = ["Meta+Shift+M"]
 
 ## Agent
 
-**Meta und die Taste links neben der 1** klappt ihn ein und aus, ebenso Meta+Strg+Umschalt+A (Profil `macos`: Strg+Alt+Umschalt+A). Auf deutschen Tastaturen ist die Taste links neben der 1 eine Tottaste, und KWin kann Tottasten nicht als Kurzbefehl binden. Die Remapper-Dateien legen sie deshalb auf F20 um; ohne Remapper geht Meta+Strg+Umschalt+A. Er läuft als Dienst `tokmod-agent` im Hintergrund weiter, auch ausgeblendet. Beim ersten Öffnen meldet man OMP an und wählt ein Modell. Beendet man ihn, startet Enter ihn neu.
+**Meta und die Taste links neben der 1** klappt ihn ein und aus, ebenso Meta+Strg+Umschalt+A (Profil `macos`: Strg+Alt+Umschalt+A). Auf deutschen Tastaturen ist die Taste links neben der 1 eine Tottaste, und KWin kann Tottasten nicht als Kurzbefehl binden. Die Remapper-Dateien legen sie deshalb auf F19 um; ohne Remapper geht Meta+Strg+Umschalt+A. Er läuft als Dienst `tokmod-agent` im Hintergrund weiter, auch ausgeblendet. Beim ersten Öffnen meldet man OMP an und wählt ein Modell. Beendet man ihn, startet Enter ihn neu.
 
 `tokmod agent` startet einen zweiten in jedem anderen Terminal.
 
